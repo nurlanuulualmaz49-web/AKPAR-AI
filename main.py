@@ -1,4 +1,4 @@
-# AKPAR AI — Pydroid 3 үчүн жасалма интеллект чаты
+ # AKPAR AI — Pydroid 3 үчүн жасалма интеллект чаты
 # Керектүү китепкана: kivy (Pydroid -> Pip -> kivy)
 import json, math, os, random, threading, urllib.request, urllib.error
 from datetime import date
@@ -230,3 +230,36 @@ class AkparApp(App):
 
 
 AkparApp().run()
+[25.12, 21:45] Абдыразак: [app]
+title = AKPAR AI
+package.name = akparai
+package.domain = org.akpar
+source.dir = .
+source.include_exts = py
+version = 1.0
+requirements = python3,kivy==2.3.0,certifi,openssl
+orientation = portrait
+android.permissions = INTERNET
+android.archs = arm64-v8a, armeabi-v7a
+android.accept_sdk_license = True
+
+[buildozer]
+log_level = 2
+[25.12, 21:45] Абдыразак: name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libtinfo5 cmake libffi-dev libssl-dev automake autopoint gettext
+          pip install buildozer cython==0.29.36 setuptools
+      - run: yes | buildozer android debug
+      - uses: actions/upload-artifact@v4
+        with: {name: AKPAR-AI, path: bin/*.apk}
